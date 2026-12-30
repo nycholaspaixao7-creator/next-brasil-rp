@@ -1,66 +1,70 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#101820">
 <title>NEXT BRASIL' RP</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101820;color:white;font-family:Arial;overflow:hidden}
-header{position:absolute;top:0;width:100%;padding:15px;text-align:center;background:#101820dd;z-index:2}
-h2{margin:0;color:#fff}
-small{color:#48d7ff}
-#scene{height:100vh;width:100vw;perspective:700px;overflow:hidden;background:linear-gradient(#65b6d9 0%,#b6d9d4 45%,#424c43 46%)}
-.city{position:absolute;bottom:0;width:100%;height:55%;background:#555;transform:rotateX(8deg)}
-.building{position:absolute;bottom:38%;width:90px;background:#d0b18a;border:3px solid #554c45}
-.b1{height:170px;left:8%}.b2{height:230px;left:36%;background:#a5a5a5}.b3{height:140px;right:7%;background:#d3c1a1}
-.road{position:absolute;bottom:0;height:38%;width:100%;background:#303238}
-.line{position:absolute;top:50%;width:100%;border-top:5px dashed white}
-#player{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);font-size:65px;z-index:1}
-.controls{position:absolute;bottom:20px;left:0;width:100%;display:flex;justify-content:space-around;z-index:3}
-button{background:#172b3ddd;color:white;border:2px solid #48d7ff;border-radius:12px;padding:16px;font-size:17px}
-#admin{position:absolute;right:12px;top:85px;z-index:4}
-#panel{display:none;position:absolute;inset:20%;background:#101820f5;border:2px solid #48d7ff;border-radius:15px;padding:20px;z-index:5;text-align:center}
+*{box-sizing:border-box;touch-action:manipulation}
+body{margin:0;background:#101820;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
+header{position:absolute;top:0;left:0;width:100%;padding:14px;text-align:center;background:#101820dd;z-index:5}
+h1{font-size:22px;margin:0 0 5px;color:#fff}
+header small{color:#48d7ff}
+#scene{position:relative;height:100dvh;width:100vw;overflow:hidden;perspective:700px;background:linear-gradient(#65b6d9 0%,#b6d9d4 46%,#64735d 47%,#64735d 100%)}
+.sun{position:absolute;top:15%;right:13%;width:55px;height:55px;border-radius:50%;background:#ffe8a0;box-shadow:0 0 35px #ffe8a088}
+.city{position:absolute;bottom:30%;left:-10%;width:120%;height:27%;background:#65715e;transform:rotateX(8deg)}
+.building{position:absolute;bottom:48%;width:18%;min-width:70px;background:#d0b18a;border:3px solid #554c45;box-shadow:inset 0 0 0 5px #ffffff18}
+.b1{height:155px;left:7%}.b2{height:205px;left:39%;background:#a5a5a5}.b3{height:130px;right:5%;background:#d3c1a1}
+.windows{position:absolute;inset:12px;background:repeating-linear-gradient(90deg,transparent 0 17px,#35495a 18px 27px,transparent 28px 38px),repeating-linear-gradient(0deg,transparent 0 24px,#35495a 25px 34px,transparent 35px 45px);opacity:.8}
+.road{position:absolute;bottom:-8%;left:-10%;width:120%;height:43%;background:#303238;transform:rotateX(8deg)}
+.road:after{content:"";position:absolute;left:0;right:0;top:48%;border-top:5px dashed #e9e9e9}
+#player{position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);font-size:58px;z-index:3;filter:drop-shadow(0 7px 3px #0008);transition:left .08s,top .08s}
+.hud{position:absolute;left:12px;top:88px;z-index:6;background:#101820bb;border:1px solid #48d7ff;border-radius:10px;padding:8px 11px;font-size:12px}
+#admin{position:absolute;right:12px;top:88px;z-index:7;background:#172b3d;color:white;border:2px solid #48d7ff;border-radius:10px;padding:10px 16px;font-weight:bold}
+.controls{position:absolute;bottom:18px;left:0;width:100%;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,58px);justify-content:center;gap:7px;z-index:6}
+.controls button{background:#172b3ddd;color:white;border:2px solid #48d7ff;border-radius:14px;font-size:23px}
+.controls .up{grid-column:2;grid-row:1}.controls .left{grid-column:1;grid-row:2}.controls .down{grid-column:2;grid-row:2}.controls .right{grid-column:3;grid-row:2}
+#panel{display:none;position:absolute;inset:18% 8%;height:max-content;max-height:65%;overflow:auto;background:#101820f5;border:2px solid #48d7ff;border-radius:15px;padding:22px;z-index:10;text-align:center;box-shadow:0 10px 40px #0009}
+#panel h2{margin-top:0;color:#48d7ff}
+#panel button{background:#172b3d;color:white;border:1px solid #48d7ff;border-radius:9px;padding:10px 18px}
+#close{margin-top:12px}
 </style>
 </head>
 <body>
-<header>
-<h2>NEXT BRASIL' RP</h2>
-<small>Uma nova cidade, uma nova história.</small>
-</header>
+<header><h1>NEXT BRASIL' RP</h1><small>Uma nova cidade, uma nova história.</small></header>
 <div id="scene">
-<div class="building b1"></div>
-<div class="building b2"></div>
-<div class="building b3"></div>
-<div class="city"></div>
-<div class="road"><div class="line"></div></div>
-<div id="player">🧍</div>
+<div class="sun"></div>
+<div class="building b1"><div class="windows"></div></div>
+<div class="building b2"><div class="windows"></div></div>
+<div class="building b3"><div class="windows"></div></div>
+<div class="city"></div><div class="road"></div>
+<div id="player" aria-label="Personagem">🧍</div>
+<div class="hud">BETA • TESTE DE MOVIMENTAÇÃO</div>
 </div>
 <button id="admin" onclick="adm()">ADM</button>
 <div class="controls">
-<button onclick="move(-25)">⬅️</button>
-<button onclick="move(25)">➡️</button>
-<button onclick="move(0,-25)">⬆️</button>
+<button class="up" aria-label="Frente" onclick="move(0,-1)">⬆️</button>
+<button class="left" aria-label="Esquerda" onclick="move(-1,0)">⬅️</button>
+<button class="down" aria-label="Trás" onclick="move(0,1)">⬇️</button>
+<button class="right" aria-label="Direita" onclick="move(1,0)">➡️</button>
 </div>
-<div id="panel">
-<h2>Painel ADM</h2>
-<p>Painel de demonstração</p>
-<button onclick="closeAdm()">Fechar</button>
-</div>
+<div id="panel"><h2>Painel ADM</h2><p>Painel inicial de demonstração do NEXT BRASIL' RP.</p><p>As funções administrativas serão adicionadas nas próximas etapas.</p><button id="close" onclick="closeAdm()">Fechar</button></div>
 <script>
-let x=0;
-function move(a,y=0){
-x+=a;
-x=Math.max(-130,Math.min(130,x));
-document.getElementById('player').style.left=`calc(50% + ${x}px)`;
+let px=50,py=68;
+function renderPlayer(){
+px=Math.max(8,Math.min(92,px));py=Math.max(48,Math.min(84,py));
+const player=document.getElementById('player');
+player.style.left=px+'%';player.style.top=py+'%';
 }
-function adm(){
-document.getElementById('panel').style.display='block';
-}
-function closeAdm(){
-document.getElementById('panel').style.display='none';
-}
+function move(dx,dy){px+=dx*3;py+=dy*2.5;renderPlayer();}
+function adm(){document.getElementById('panel').style.display='block';}
+function closeAdm(){document.getElementById('panel').style.display='none';}
+document.addEventListener('keydown',e=>{
+const keys={ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0],ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1]};
+if(keys[e.key]){e.preventDefault();move(...keys[e.key]);}
+if(e.key==='Escape')closeAdm();
+});
 </script>
 </body>
 </html>
