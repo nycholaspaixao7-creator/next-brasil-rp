@@ -1,11 +1,66 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>NEXT BRASIL' RP</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#15232a;color:white;font-family:Arial,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none}.brand{position:absolute;top:14px;left:14px;padding:9px 13px;background:#101820cc;border:1px solid #ffffff40;border-radius:10px;font-weight:bold;letter-spacing:1px}.hint{position:absolute;top:58px;left:14px;color:#e5e5e5;font-size:12px}.stick{position:absolute;bottom:24px;left:24px;width:116px;height:116px;border:2px solid #ffffff88;border-radius:50%;background:#0005;pointer-events:auto}.knob{position:absolute;left:35px;top:35px;width:42px;height:42px;border-radius:50%;background:#ffffffaa}.look{position:absolute;right:18px;bottom:28px;padding:12px 15px;background:#111b;border:1px solid #fff8;border-radius:12px;font-size:12px}#start{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(#08131acc,#08131a66)}#start button{padding:16px 25px;border:0;border-radius:12px;background:#e7a52b;color:#171717;font-size:18px;font-weight:bold}#start small{display:block;text-align:center;margin-top:10px;color:white}
-</style></head><body><canvas id="game"></canvas><div id="hud"><div class="brand">NEXT BRASIL' RP</div><div class="hint">DEMO • CIDADE EM DESENVOLVIMENTO</div><div class="stick" id="stick"><div class="knob" id="knob"></div></div><div class="look">Arraste a tela para olhar</div></div><div id="start"><div><button id="play">ENTRAR NA CIDADE</button><small>Protótipo inicial para celular</small></div></div>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial;overflow:hidden}
+header{position:absolute;top:0;width:100%;padding:15px;text-align:center;background:#101820dd;z-index:2}
+h2{margin:0;color:#fff}
+small{color:#48d7ff}
+#scene{height:100vh;width:100vw;perspective:700px;overflow:hidden;background:linear-gradient(#65b6d9 0%,#b6d9d4 45%,#424c43 46%)}
+.city{position:absolute;bottom:0;width:100%;height:55%;background:#555;transform:rotateX(8deg)}
+.building{position:absolute;bottom:38%;width:90px;background:#d0b18a;border:3px solid #554c45}
+.b1{height:170px;left:8%}.b2{height:230px;left:36%;background:#a5a5a5}.b3{height:140px;right:7%;background:#d3c1a1}
+.road{position:absolute;bottom:0;height:38%;width:100%;background:#303238}
+.line{position:absolute;top:50%;width:100%;border-top:5px dashed white}
+#player{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);font-size:65px;z-index:1}
+.controls{position:absolute;bottom:20px;left:0;width:100%;display:flex;justify-content:space-around;z-index:3}
+button{background:#172b3ddd;color:white;border:2px solid #48d7ff;border-radius:12px;padding:16px;font-size:17px}
+#admin{position:absolute;right:12px;top:85px;z-index:4}
+#panel{display:none;position:absolute;inset:20%;background:#101820f5;border:2px solid #48d7ff;border-radius:15px;padding:20px;z-index:5;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<h2>NEXT BRASIL' RP</h2>
+<small>Uma nova cidade, uma nova história.</small>
+</header>
+<div id="scene">
+<div class="building b1"></div>
+<div class="building b2"></div>
+<div class="building b3"></div>
+<div class="city"></div>
+<div class="road"><div class="line"></div></div>
+<div id="player">🧍</div>
+</div>
+<button id="admin" onclick="adm()">ADM</button>
+<div class="controls">
+<button onclick="move(-25)">⬅️</button>
+<button onclick="move(25)">➡️</button>
+<button onclick="move(0,-25)">⬆️</button>
+</div>
+<div id="panel">
+<h2>Painel ADM</h2>
+<p>Painel de demonstração</p>
+<button onclick="closeAdm()">Fechar</button>
+</div>
 <script>
-const c=document.getElementById('game'),x=c.getContext('2d');let w,h,px=0,py=0,dx=0,dy=0,drag=false,lx=0,ly=0,started=false;function resize(){w=c.width=innerWidth*devicePixelRatio;h=c.height=innerHeight*devicePixelRatio;x.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);w=innerWidth;h=innerHeight}addEventListener('resize',resize);resize();function draw(){x.clearRect(0,0,w,h);let sky=x.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#6c9db2');sky.addColorStop(.6,'#b8c6b8');sky.addColorStop(1,'#3b5145');x.fillStyle=sky;x.fillRect(0,0,w,h);x.fillStyle='#52635a';x.beginPath();x.moveTo(w*.5+px,h*.38+py);x.lineTo(w*1.5+px,h*1.08+py);x.lineTo(-w*.5+px,h*1.08+py);x.closePath();x.fill();for(let i=-5;i<6;i++){let xx=w/2+i*125+px*.5;x.fillStyle='#555b60';x.fillRect(xx-42,h*.25+py*.3,84,120);x.fillStyle='#b7a58b';x.fillRect(xx-34,h*.28+py*.3,68,105);x.fillStyle='#526d7c';for(let j=0;j<3;j++)for(let k=0;k<2;k++)x.fillRect(xx-25+k*35,h*.3+j*27+py*.3,17,15)}x.strokeStyle='#eee';x.lineWidth=3;x.beginPath();x.moveTo(w/2+px,h*.4+py);x.lineTo(w/2+px,h+py);x.stroke();x.fillStyle='#252a30';x.beginPath();x.arc(w/2,h*.62,14,0,Math.PI*2);x.fill();x.fillStyle='#e4b58d';x.beginPath();x.arc(w/2,h*.59,9,0,Math.PI*2);x.fill();x.fillStyle='#1c2730';x.fillRect(w/2-10,h*.62,20,35);requestAnimationFrame(draw)}draw();document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none'};const stick=document.getElementById('stick'),knob=document.getElementById('knob');function move(e){let r=stick.getBoundingClientRect(),a=e.clientX-(r.left+r.width/2),b=e.clientY-(r.top+r.height/2),m=Math.min(35,Math.hypot(a,b)),t=Math.atan2(b,a);knob.style.transform=`translate(${Math.cos(t)*m}px,${Math.sin(t)*m}px)`;px-=Math.cos(t)*m*.18;py-=Math.sin(t)*m*.18}stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);move(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)move(e)});stick.addEventListener('pointerup',()=>knob.style.transform='');c.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY});c.addEventListener('pointermove',e=>{if(drag){px+=e.clientX-lx;py+=e.clientY-ly;lx=e.clientX;ly=e.clientY}});c.addEventListener('pointerup',()=>drag=false);c.addEventListener('pointercancel',()=>drag=false);
-</script></body></html>
+let x=0;
+function move(a,y=0){
+x+=a;
+x=Math.max(-130,Math.min(130,x));
+document.getElementById('player').style.left=`calc(50% + ${x}px)`;
+}
+function adm(){
+document.getElementById('panel').style.display='block';
+}
+function closeAdm(){
+document.getElementById('panel').style.display='none';
+}
+</script>
+</body>
+</html>
