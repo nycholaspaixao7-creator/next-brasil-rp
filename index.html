@@ -19,7 +19,25 @@ header small{color:#48d7ff}
 .windows{position:absolute;inset:12px;background:repeating-linear-gradient(90deg,transparent 0 17px,#35495a 18px 27px,transparent 28px 38px),repeating-linear-gradient(0deg,transparent 0 24px,#35495a 25px 34px,transparent 35px 45px);opacity:.8}
 .road{position:absolute;bottom:-8%;left:-10%;width:120%;height:43%;background:#303238;transform:rotateX(8deg)}
 .road:after{content:"";position:absolute;left:0;right:0;top:48%;border-top:5px dashed #e9e9e9}
-#player{position:absolute;left:50%;top:68%;transform:translate(-50%,-50%);font-size:58px;z-index:3;filter:drop-shadow(0 7px 3px #0008);transition:left .08s,top .08s}
+/* Avatar original do fundador: uniforme preto e dourado inspirado no visual de líder de gangue de anime */
+#player{position:absolute;left:50%;top:68%;width:78px;height:128px;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 7px 3px #0009);transition:left .08s,top .08s}
+.founder-tag{position:absolute;top:-25px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#111d;color:#ffe6a0;border:1px solid #c99b39;border-radius:6px;padding:3px 7px;font-size:9px;font-weight:900;letter-spacing:1px}
+.avatar-head{position:absolute;top:8px;left:25px;width:29px;height:34px;background:#efc49d;border:2px solid #392a23;border-radius:45% 45% 42% 42%;z-index:4}
+.avatar-hair{position:absolute;top:2px;left:22px;width:35px;height:20px;background:#d9bd75;border:2px solid #80652f;border-radius:55% 55% 25% 25%;z-index:5}
+.avatar-hair:before,.avatar-hair:after{content:"";position:absolute;top:9px;width:10px;height:21px;background:#d9bd75;border:1px solid #80652f}
+.avatar-hair:before{left:-2px;transform:rotate(12deg);border-radius:8px}
+.avatar-hair:after{right:-2px;transform:rotate(-12deg);border-radius:8px}
+.avatar-eye{position:absolute;top:22px;left:32px;width:4px;height:3px;background:#30231f;border-radius:50%;z-index:6;box-shadow:12px 0 #30231f}
+.avatar-coat{position:absolute;top:40px;left:12px;width:54px;height:55px;background:linear-gradient(90deg,#090b10 0 43%,#252833 44% 56%,#090b10 57%);border:2px solid #b58b32;border-radius:8px 8px 3px 3px;z-index:3}
+.avatar-coat:before{content:"";position:absolute;top:0;left:20px;width:10px;height:52px;border-left:2px solid #d8b45c;border-right:2px solid #d8b45c;transform:skew(-8deg)}
+.avatar-coat:after{content:"✦";position:absolute;top:7px;right:7px;color:#e2bd5d;font-size:10px}
+.avatar-arm{position:absolute;top:44px;width:13px;height:48px;background:#11141b;border:2px solid #a98132;border-radius:8px;z-index:2}
+.avatar-arm.left{left:2px;transform:rotate(7deg)}.avatar-arm.right{right:2px;transform:rotate(-7deg)}
+.avatar-hand{position:absolute;bottom:30px;width:11px;height:12px;background:#efc49d;border-radius:5px;z-index:4}
+.avatar-hand.left{left:3px}.avatar-hand.right{right:3px}
+.avatar-pants{position:absolute;top:92px;left:18px;width:42px;height:27px;background:#10131a;border-left:2px solid #a98132;border-right:2px solid #a98132;z-index:2}
+.avatar-pants:after{content:"";position:absolute;left:19px;top:0;height:27px;border-left:2px solid #a98132}
+.avatar-shoes{position:absolute;top:116px;left:15px;width:22px;height:10px;background:#08090c;border:1px solid #c39a43;border-radius:5px 2px 3px 3px;z-index:4;box-shadow:25px 0 #08090c,25px 0 0 1px #c39a43}
 .hud{position:absolute;left:12px;top:88px;z-index:6;background:#101820bb;border:1px solid #48d7ff;border-radius:10px;padding:8px 11px;font-size:12px}
 #admin{position:absolute;right:12px;top:88px;z-index:7;background:#172b3d;color:white;border:2px solid #48d7ff;border-radius:10px;padding:10px 16px;font-weight:bold}
 .controls{position:absolute;bottom:18px;left:0;width:100%;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,58px);justify-content:center;gap:7px;z-index:6}
@@ -39,7 +57,13 @@ header small{color:#48d7ff}
 <div class="building b2"><div class="windows"></div></div>
 <div class="building b3"><div class="windows"></div></div>
 <div class="city"></div><div class="road"></div>
-<div id="player" aria-label="Personagem">🧍</div>
+<div id="player" aria-label="ADM Fundador">
+  <div class="founder-tag">ADM FUNDADOR</div>
+  <div class="avatar-hair"></div><div class="avatar-head"></div><div class="avatar-eye"></div>
+  <div class="avatar-arm left"></div><div class="avatar-arm right"></div>
+  <div class="avatar-coat"></div><div class="avatar-hand left"></div><div class="avatar-hand right"></div>
+  <div class="avatar-pants"></div><div class="avatar-shoes"></div>
+</div>
 <div class="hud">BETA • TESTE DE MOVIMENTAÇÃO</div>
 </div>
 <button id="admin" onclick="adm()">ADM</button>
@@ -49,7 +73,7 @@ header small{color:#48d7ff}
 <button class="down" aria-label="Trás" onclick="move(0,1)">⬇️</button>
 <button class="right" aria-label="Direita" onclick="move(1,0)">➡️</button>
 </div>
-<div id="panel"><h2>Painel ADM</h2><p>Painel inicial de demonstração do NEXT BRASIL' RP.</p><p>As funções administrativas serão adicionadas nas próximas etapas.</p><button id="close" onclick="closeAdm()">Fechar</button></div>
+<div id="panel"><h2>Painel ADM</h2><p>Bem-vindo, fundador do NEXT BRASIL' RP.</p><p>Este é o painel inicial de demonstração. As funções administrativas reais serão desenvolvidas nas próximas etapas.</p><button id="close" onclick="closeAdm()">Fechar</button></div>
 <script>
 let px=50,py=68;
 function renderPlayer(){
