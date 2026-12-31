@@ -67,7 +67,7 @@ function gate(x,z,w,label){box(w,3,.8,mat(0xcbbd98),x,1.5,z);box(.8,4,1,mat(0x4b
 gate(55,-57,25,'Entrada da Polícia Federal');gate(92,-22,27,'Barra do Exército');gate(53,61,27,'Entrada do Hospital');
 // player model
 const player=new THREE.Group();scene.add(player);
-const skin=mat(0xc58f6d),shirt=mat(0x263f68),pants=mat(0x202a34),shoe=mat(0x17191c),hair=mat(0x25201e);
+const skin=mat(0xc58f6d),shirt=mat(0x66584b),pants=mat(0x49443d),shoe=mat(0x302820),hair=mat(0x25201e);
 const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);
 const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);head.position.y=2.45;head.castShadow=true;player.add(head);
 const hairMesh=new THREE.Mesh(new THREE.SphereGeometry(.37,12,8,0,Math.PI*2,0,Math.PI/2),hair);hairMesh.position.y=2.55;player.add(hairMesh);
