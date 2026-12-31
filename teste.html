@@ -1,0 +1,52 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17232a"><title>NEXT BRASIL' RP — Teste da cidade</title><style>
+*{box-sizing:border-box}body{margin:0;background:#17232a;color:#eef4f1;font-family:Arial,sans-serif;overflow:hidden}header{height:58px;padding:8px 13px;display:flex;align-items:center;justify-content:space-between;background:#101a20;border-bottom:1px solid #ffffff20}h1{font-size:17px;margin:0;letter-spacing:1px}small{display:block;color:#75d9d1;font-size:10px;margin-top:4px}.tag{font-size:10px;border:1px solid #4f8580;border-radius:18px;padding:7px;color:#b8e6da}.bar{height:44px;display:flex;align-items:center;gap:7px;padding:5px 9px;background:#1b2b33;overflow-x:auto}.bar button{white-space:nowrap;border:1px solid #587078;border-radius:16px;padding:7px 11px;background:#29404a;color:#f4f6ef;font-size:11px}.bar button:active{background:#14656b}.help{height:27px;padding:6px 10px;color:#c2d1cd;font-size:10px;background:#21323a}canvas{display:block;width:100vw;height:calc(100dvh - 129px);background:#6b8867;touch-action:none}#panel{display:none;position:fixed;left:12px;bottom:14px;width:min(340px,calc(100vw - 24px));padding:13px;background:#12232af2;border:1px solid #6edbd1;border-radius:12px;z-index:5;box-shadow:0 8px 28px #0008}#panel h2{font-size:16px;color:#7de1d8;margin:0 0 6px}#panel p{font-size:12px;line-height:1.45;margin:0 0 10px}#panel button{background:#24535a;color:white;border:1px solid #7ddbd4;border-radius:7px;padding:7px 12px}.foot{position:fixed;right:9px;bottom:9px;background:#13252bdc;padding:7px 9px;border-radius:8px;font-size:10px;color:#e7eee8;pointer-events:none}</style></head><body>
+<header><div><h1>NEXT BRASIL' RP</h1><small>BUILD DE TESTE • CIDADE 2D</small></div><span class="tag">MAPA EXPLORÁVEL</span></header>
+<nav class="bar"><button onclick="center(800,560,1)">Cidade toda</button><button onclick="center(230,250,1.45)">Comunidade</button><button onclick="center(700,570,1.25)">Centro</button><button onclick="center(1280,240,1.2)">PF / Exército</button><button onclick="center(1320,850,1.2)">HP / Litoral</button><button onclick="zoom(1.2)">＋ Zoom</button><button onclick="zoom(.83)">－ Zoom</button></nav>
+<div class="help">Arraste o mapa para explorar • Use os botões para visitar cada região • Toque nos prédios para detalhes</div><canvas id="c"></canvas>
+<div id="panel"><h2 id="pt"></h2><p id="pd"></p><button onclick="panel.style.display='none'">Fechar</button></div><div class="foot">PROTÓTIPO VISUAL 2D • SEM PERSONAGEM AINDA</div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');let W=0,H=0,scale=.58,ox=0,oy=0,drag=null,items=[];
+function resize(){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}addEventListener('resize',resize);
+function rect(x,y,w,h,col,stroke){ctx.fillStyle=col;ctx.fillRect(x,y,w,h);if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=4;ctx.strokeRect(x,y,w,h)}}
+function road(x,y,w,h){rect(x,y,w,h,'#343b3d','#b6b3a1');ctx.save();ctx.strokeStyle='#e4d9ae';ctx.lineWidth=3;ctx.setLineDash([18,17]);ctx.beginPath();if(w>h){ctx.moveTo(x+5,y+h/2);ctx.lineTo(x+w-5,y+h/2)}else{ctx.moveTo(x+w/2,y+5);ctx.lineTo(x+w/2,y+h-5)}ctx.stroke();ctx.restore()}
+function building(x,y,w,h,base,name,desc,kind='civic'){ctx.fillStyle='#0004';ctx.fillRect(x+8,y+9,w,h);rect(x,y,w,h,base,'#515a55');let cols=kind==='house'?3:Math.max(3,Math.floor(w/32));let rows=kind==='house'?1:Math.max(2,Math.floor(h/29));for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){rect(x+9+i*(w-18)/cols,y+9+j*(h-18)/rows,Math.max(8,(w-27)/cols-5),Math.max(8,(h-27)/rows-5),'#52717a')}rect(x+w/2-8,y+h-24,16,24,'#634b37');ctx.fillStyle='#15272bdc';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(name,x+w/2,y-9);items.push({x,y,w,h,name,desc})}
+function house(x,y,color,roof){rect(x+4,y+5,52,39,'#0003');rect(x,y,52,39,color,'#725842');ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+26,y-16);ctx.lineTo(x+58,y);ctx.closePath();ctx.fill();rect(x+8,y+12,10,12,'#416b76');rect(x+34,y+12,10,12,'#416b76')}
+function tree(x,y){ctx.fillStyle='#315f40';ctx.beginPath();ctx.arc(x+3,y+4,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5c9860';ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fill()}
+function draw(){if(!W)return;ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2+ox,H/2+oy);ctx.scale(scale,scale);ctx.translate(-800,-560);
+rect(0,0,1600,1120,'#78946e'); // terrain
+// varied ground patches
+for(let i=0;i<65;i++){let x=(i*173)%1550,y=(i*97)%1080;rect(x,y,45+(i%4)*12,25+(i%3)*8,i%2?'#71906a':'#80966d')}
+rect(1510,0,90,1120,'#37899a');for(let y=25;y<1100;y+=55){ctx.strokeStyle='#a8d6d0aa';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(1520,y);ctx.lineTo(1590,y+18);ctx.stroke()}
+ // districts
+rect(0,0,460,500,'#547b55');rect(460,300,600,540,'#89966d');rect(1000,0,510,550,'#718968');rect(1060,550,450,570,'#d5c394');
+ctx.fillStyle='#ffffffbb';ctx.font='900 27px Arial';ctx.textAlign='left';ctx.fillText('COMUNIDADE / MORRO',22,40);ctx.fillText('CENTRO DA CIDADE',485,335);ctx.fillText('ÁREA INSTITUCIONAL',1020,40);ctx.fillText('LITORAL',1090,595);
+ // roads grid
+road(0,230,1515,66);road(0,520,1515,70);road(0,840,1515,66);road(440,0,66,1120);road(900,0,66,1120);road(1260,0,66,1120);
+road(45,100,340,27);road(50,400,345,25);road(540,390,300,25);road(540,725,300,25);road(1030,160,190,25);road(1030,440,190,25);
+ // favela houses clustered
+let colors=['#d9c49b','#c9aa7d','#c8d0b5','#d6a1a0','#b7c4a4','#d4bd8a'];let roofs=['#a64f43','#587b92','#c18a42','#687d58'];for(let row=0;row<5;row++)for(let col=0;col<6;col++){let x=24+col*66+(row%2)*8,y=75+row*82;house(x,y,colors[(row+col)%colors.length],roofs[(row*2+col)%4])}
+ // center houses, blocks and green square
+for(let i=0;i<7;i++){house(520+(i%4)*80,430+Math.floor(i/4)*72,colors[(i+2)%6],roofs[i%4])}
+rect(690,430,145,75,'#4c895b','#386a49');for(let i=0;i<7;i++)tree(710+(i%4)*32,448+Math.floor(i/4)*27);
+ // institutional facilities and entrance gates
+building(1060,95,170,112,'#b8c6c9','POLÍCIA FEDERAL • PF','Entrada da PF com portão, guarita, recepção, estacionamento e setor administrativo.');rect(1040,225,215,17,'#d5c79d','#665a43');rect(1055,228,12,40,'#645e4e');rect(1225,228,12,40,'#645e4e');ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('PORTÃO DE ENTRADA PF',1147,260);
+building(1330,285,155,115,'#8c9e79','EXÉRCITO BRASILEIRO','Barra do Exército com portão, guarita, pátio, alojamentos e administração.');rect(1305,415,195,17,'#d5c79d','#665a43');ctx.fillStyle='#fff';ctx.fillText('BARRA DO EXÉRCITO',1400,454);
+building(1035,675,175,125,'#dce4dc','HOSPITAL • HP','Hospital com entrada, recepção, emergência e salas de atendimento. Profissão médico liberada pelo ADM Líder ou ADM Fundador.');rect(1015,820,215,17,'#d5c79d','#665a43');ctx.fillStyle='#fff';ctx.fillText('ENTRADA DO HP',1120,858);
+building(560,330,120,82,'#aebfc7','SEDE DA PM','Sede da Polícia Militar, recepção e garagem.');
+building(580,590,150,100,'#d8c6a0','PREFEITURA','Prefeitura e atendimento ao cidadão.');building(475,610,90,72,'#b9c6c2','BANCO','Agência bancária.');building(770,600,115,80,'#aabac1','DELEGACIA PC','Delegacia da Polícia Civil.');
+building(535,755,85,60,'#d2a36d','LOJAS','Comércio de rua.');building(665,755,105,65,'#d8bd82','MERCADO','Mercado de bairro.');building(800,755,130,70,'#c3b8a7','RESIDENCIAL','Apartamentos residenciais.');
+building(1110,910,245,95,'#c7d1ce','AEROPORTO','Terminal e área de embarque.');rect(1080,1030,420,48,'#505657','#d0cbb7');ctx.strokeStyle='#fff';ctx.setLineDash([18,14]);ctx.beginPath();ctx.moveTo(1090,1054);ctx.lineTo(1490,1054);ctx.stroke();ctx.setLineDash([]);
+building(1370,650,120,90,'#aebbb8','PORTO','Cais, armazéns e área portuária.');rect(1440,750,95,17,'#8b6847','#d5b98b');
+ // beach and palms
+rect(1080,875,430,35,'#e3d2a5');for(let i=0;i<9;i++){tree(1110+i*42,890)}
+ctx.restore();}
+// interactions
+function center(x,y,z){scale=z;ox=0;oy=0;let px=x*scale,py=y*scale;ox=W/2-px;oy=H/2-py;draw()}
+function zoom(v){scale=Math.max(.38,Math.min(2.1,scale*v));draw()}
+function point(e){let r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+c.addEventListener('pointerdown',e=>{let p=point(e);drag={x:p.x,y:p.y,ox,oy,moved:false};c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',e=>{if(!drag)return;let p=point(e);if(Math.abs(p.x-drag.x)+Math.abs(p.y-drag.y)>4)drag.moved=true;ox=drag.ox+p.x-drag.x;oy=drag.oy+p.y-drag.y;draw()});
+c.addEventListener('pointerup',e=>{if(!drag)return;let p=point(e);if(!drag.moved){let wx=(p.x-W/2-ox)/scale+800,wy=(p.y-H/2-oy)/scale+560;let hit=[...items].reverse().find(a=>wx>=a.x&&wx<=a.x+a.w&&wy>=a.y&&wy<=a.y+a.h);if(hit){pt.textContent=hit.name;pd.textContent=hit.desc;panel.style.display='block'}}drag=null});
+c.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.08:.92)},{passive:false});
+resize();center(800,560,.57);
+</script></body></html>
