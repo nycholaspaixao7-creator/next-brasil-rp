@@ -35,24 +35,34 @@ for(const x of [-90,-35,25,85])road(x,0,9,260);
 function sidewalk(x,z,w,d){box(w,.22,d,sideMat,x,.13,z)}
 for(const z of [-70,-60,-30,-20,15,25,60,70])sidewalk(0,z,270,1.5);
 for(const x of [-95,-85,-40,-30,20,30,80,90])sidewalk(x,0,1.5,260);
-function building(x,z,w,h,d,color,label,kind='urban'){
- const base=mat(color), b=box(w,h,d,base,x,h/2,z);b.userData={label,kind};b.userData.interact=true;
+function building(x,z,w,h,d,color,label,kind='urban',baseY=0){
+ const base=mat(color), b=box(w,h,d,base,x,baseY+h/2,z);b.userData={label,kind};b.userData.interact=true;
  // front faces point toward camera / street, windows on front and sides
  const floors=Math.max(1,Math.floor(h/3.2)), cols=Math.max(2,Math.floor(w/2.8));
  for(let f=0;f<floors;f++)for(let c=0;c<cols;c++){
-  box(.85,.95,.08,windowMat,x-w/2+1.4+c*(w-2.2)/cols,1.4+f*2.7,z+d/2+.05,false);
-  box(.08,.95,.85,windowMat,x+w/2+.05,1.4+f*2.7,z-d/2+1.3+c*(d-2)/Math.max(2,Math.floor(d/3)),false);
+  box(.85,.95,.08,windowMat,x-w/2+1.4+c*(w-2.2)/cols,baseY+1.4+f*2.7,z+d/2+.05,false);
+  box(.08,.95,.85,windowMat,x+w/2+.05,baseY+1.4+f*2.7,z-d/2+1.3+c*(d-2)/Math.max(2,Math.floor(d/3)),false);
  }
- box(w+.5,.35,d+.5,kind==='favela'?roofMat:mat(0x555b56),x,h+.15,z);
- const sign=box(Math.min(w-1,Math.max(4,label.length*.28)),.65,.12,mat(0x17323a),x,h*.62,z+d/2+.09,false);
+ box(w+.5,.35,d+.5,kind==='favela'?roofMat:mat(0x555b56),x,baseY+h+.15,z);
+ const sign=box(Math.min(w-1,Math.max(4,label.length*.28)),.65,.12,mat(0x17323a),x,baseY+h*.62,z+d/2+.09,false);
  sign.userData.label=label;
  return b;
 }
-function house(x,z,color,roof){const h=building(x,z,5,3.1,5,color,'CASA','favela');box(5.4,.45,5.4,mat(roof),x,3.35,z);return h}
+function house(x,z,color,roof,baseY=0){const h=building(x,z,5,3.1,5,color,'CASA','favela',baseY);box(5.4,.45,5.4,mat(roof),x,baseY+3.35,z);return h}
 function tree(x,z){const trunk=mat(0x65452e),leaf=mat(0x347a47);box(.5,2,.5,trunk,x,1,z,false);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45,10,8),leaf);crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown)}
-// Community on the hillside, with winding narrow lanes and dense homes
-const hill= new THREE.Mesh(new THREE.CylinderGeometry(43,53,13,32),mat(0x587b50));hill.position.set(-92,6,-82);hill.receiveShadow=true;scene.add(hill);
-for(let row=0;row<5;row++)for(let col=0;col<7;col++){const x=-126+col*10+(row%2)*3,z=-111+row*12;house(x,z,[0xd4bd91,0xb8c6a2,0xd3a29a,0xc7b6d0,0xc8a878][(row+col)%5],[0x974d42,0x536f86,0xb88b4e][(row*2+col)%3].toString(16).length?0x8e5148:0x8e5148)}
+// Comunidade em encosta: terraços escalonados deixam as casas visíveis e formam ruas estreitas
+const favelaRoad=mat(0x77766b), hillGrass=mat(0x587b50);
+for(let row=0;row<5;row++){
+ const baseY=row*0.72, z=-111+row*12;
+ box(78,.7,13,hillGrass,-92,baseY-.35,z,false);
+ box(78,.12,2.2,favelaRoad,-92,baseY+.03,z+5.2,false);
+ for(let col=0;col<7;col++){
+  const x=-126+col*10+(row%2)*3;
+  const wall=[0xd4bd91,0xb8c6a2,0xd3a29a,0xc7b6d0,0xc8a878][(row+col)%5];
+  const roof=[0x974d42,0x536f86,0xb88b4e][(row*2+col)%3];
+  house(x,z,wall,roof,baseY);
+ }
+}
 // city blocks, plazas, residential streets
 for(let i=0;i<12;i++){const x=-15+(i%4)*18,z=-48+Math.floor(i/4)*18;building(x,z,9,8+(i%3)*3,9,[0xc8bda4,0xb7c5c4,0xd0a77d,0x9cabb0][i%4],'RESIDENCIAL')}
 for(let i=0;i<5;i++)tree(-8+i*4,4);
@@ -69,8 +79,8 @@ gate(55,-57,25,'Entrada da Polícia Federal');gate(92,-22,27,'Barra do Exército
 // player model
 const player=new THREE.Group();scene.add(player);
 const skin=mat(0xc58f6d),shirt=mat(0x66584b),pants=mat(0x49443d),shoe=mat(0x302820),hair=mat(0x25201e);
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);head.position.y=2.45;head.castShadow=true;player.add(head);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);\nconst shirtMark=new THREE.Mesh(new THREE.BoxGeometry(.34,.28,.035),mat(0x8bc8b7));shirtMark.position.set(0,1.65,.47);player.add(shirtMark);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);head.position.y=2.45;head.castShadow=true;player.add(head);\nconst eyeMat=mat(0x211b18);for(const ex of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),eyeMat);eye.position.set(ex,2.48,.325);player.add(eye)}\nconst nose=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),skin);nose.position.set(0,2.38,.35);player.add(nose);
 const hairMesh=new THREE.Mesh(new THREE.SphereGeometry(.37,12,8,0,Math.PI*2,0,Math.PI/2),hair);hairMesh.position.y=2.55;player.add(hairMesh);
 const legs=[];for(const x of [-.23,.23]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.7,3,7),pants);leg.position.set(x,.68,0);player.add(leg);legs.push(leg);const foot=box(.34,.18,.55,shoe,0,0,0,false);foot.position.set(x,.18,.12);player.add(foot)}
 const arms=[];for(const x of [-.62,.62]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.72,3,7),shirt);arm.position.set(x,1.58,0);player.add(arm);arms.push(arm)}
@@ -102,7 +112,7 @@ renderer.domElement.addEventListener('pointermove',e=>{if(!look||e.pointerId!==l
 renderer.domElement.addEventListener('pointerup',()=>look=null);renderer.domElement.addEventListener('pointercancel',()=>look=null);
 let clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);let x=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let y=moveY+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(x,y);if(len>.08){x/=Math.max(1,len);y/=Math.max(1,len);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dir=forward.multiplyScalar(-y).add(right.multiplyScalar(x));player.position.addScaledVector(dir,7.2*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-140,145);player.position.z=THREE.MathUtils.clamp(player.position.z,-140,140);player.rotation.y=Math.atan2(dir.x,dir.z);const t=clock.elapsedTime;legs[0].rotation.x=Math.sin(t*10)*.65;legs[1].rotation.x=-Math.sin(t*10)*.65;arms[0].rotation.x=-legs[0].rotation.x*.65;arms[1].rotation.x=-legs[1].rotation.x*.65}else{legs.forEach(o=>o.rotation.x=0);arms.forEach(o=>o.rotation.x=0)}
-const target=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);const dist=8.5, horiz=Math.cos(pitch)*dist;const desired=new THREE.Vector3(target.x+Math.sin(yaw)*horiz,target.y+Math.sin(pitch)*dist+2,target.z+Math.cos(yaw)*horiz);camera.position.lerp(desired,.16);camera.lookAt(target);
+const target=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);const dist=6.8, horiz=Math.cos(pitch)*dist;const desired=new THREE.Vector3(target.x+Math.sin(yaw)*horiz,target.y+Math.sin(pitch)*dist+2,target.z+Math.cos(yaw)*horiz);camera.position.lerp(desired,.16);camera.lookAt(target);
 renderer.render(scene,camera)}
 animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
