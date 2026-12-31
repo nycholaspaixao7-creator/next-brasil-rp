@@ -20,11 +20,12 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
 const root=document.getElementById('game');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9c5);scene.fog=new THREE.Fog(0x91b9c5,90,260);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xe4f4ff,0x59634a,2));
-const sun=new THREE.DirectionalLight(0xffedce,2.4);sun.position.set(-55,95,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120;scene.add(sun);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bbdca);scene.fog=new THREE.Fog(0x9bbdca,150,390);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,650);
+// Renderização mais nítida, com qualidade adaptada para celulares.
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f5ff,0x59634a,2.15));
+const sun=new THREE.DirectionalLight(0xffedce,2.7);sun.position.set(-55,95,35);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120;sun.shadow.bias=-0.00025;scene.add(sun);
 const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
 const groundMat=mat(0x66845b),roadMat=mat(0x303638),sideMat=mat(0xb8b5a1),windowMat=mat(0x527783,.35),roofMat=mat(0x944d42),white=mat(0xe0d6bf),green=mat(0x3d7549);
 function box(w,h,d,m,x,y,z,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
