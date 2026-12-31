@@ -40,7 +40,7 @@ building(1110,910,245,95,'#c7d1ce','AEROPORTO','Terminal e área de embarque.');
 building(1370,650,120,90,'#aebbb8','PORTO','Cais, armazéns e área portuária.');rect(1440,750,95,17,'#8b6847','#d5b98b');
  // beach and palms
 rect(1080,875,430,35,'#e3d2a5');for(let i=0;i<9;i++){tree(1110+i*42,890)}
-ctx.restore();}
+ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(2,17,13,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0c49b';ctx.beginPath();ctx.arc(0,-5,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#234b72';ctx.fillRect(-7,3,14,17);ctx.fillStyle='#172b38';ctx.fillRect(-6,18,5,9);ctx.fillRect(1,18,5,9);ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText('VOCÊ',0,-20);ctx.restore();ctx.restore();}
 // interactions
 function center(x,y,z){scale=z;ox=0;oy=0;let px=x*scale,py=y*scale;ox=W/2-px;oy=H/2-py;draw()}
 function zoom(v){scale=Math.max(.38,Math.min(2.1,scale*v));draw()}
