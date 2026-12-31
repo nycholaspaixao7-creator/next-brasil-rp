@@ -1,53 +1,101 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#17232a"><title>NEXT BRASIL' RP — Teste da cidade</title><style>
-*{box-sizing:border-box}body{margin:0;background:#17232a;color:#eef4f1;font-family:Arial,sans-serif;overflow:hidden}header{height:58px;padding:8px 13px;display:flex;align-items:center;justify-content:space-between;background:#101a20;border-bottom:1px solid #ffffff20}h1{font-size:17px;margin:0;letter-spacing:1px}small{display:block;color:#75d9d1;font-size:10px;margin-top:4px}.tag{font-size:10px;border:1px solid #4f8580;border-radius:18px;padding:7px;color:#b8e6da}.bar{height:44px;display:flex;align-items:center;gap:7px;padding:5px 9px;background:#1b2b33;overflow-x:auto}.bar button{white-space:nowrap;border:1px solid #587078;border-radius:16px;padding:7px 11px;background:#29404a;color:#f4f6ef;font-size:11px}.bar button:active{background:#14656b}.help{height:27px;padding:6px 10px;color:#c2d1cd;font-size:10px;background:#21323a}canvas{display:block;width:100vw;height:calc(100dvh - 129px);background:#6b8867;touch-action:none}#panel{display:none;position:fixed;left:12px;bottom:14px;width:min(340px,calc(100vw - 24px));padding:13px;background:#12232af2;border:1px solid #6edbd1;border-radius:12px;z-index:5;box-shadow:0 8px 28px #0008}#panel h2{font-size:16px;color:#7de1d8;margin:0 0 6px}#panel p{font-size:12px;line-height:1.45;margin:0 0 10px}#panel button{background:#24535a;color:white;border:1px solid #7ddbd4;border-radius:7px;padding:7px 12px}.admin{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:20;padding:14px}.admin-card{width:min(420px,100%);background:#14252d;border:1px solid #70d9d0;border-radius:14px;padding:16px;box-shadow:0 12px 40px #0009}.admin-card h2{margin:0 0 8px;color:#7de1d8;font-size:18px}.admin-card p{font-size:12px;line-height:1.5;color:#dce8e5}.admin-card input{width:100%;padding:11px;border-radius:8px;border:1px solid #71858a;background:#0e1a20;color:#fff;font-size:14px}.admin-actions{display:flex;gap:8px;margin-top:10px}.admin-actions button{flex:1;padding:9px;border-radius:8px;border:1px solid #72d9d0;background:#24535a;color:white}.admin-result{margin-top:10px;padding:9px;background:#0e1a20;border-radius:8px;font-size:12px;min-height:34px}.foot{position:fixed;right:9px;bottom:9px;background:#13252bdc;padding:7px 9px;border-radius:8px;font-size:10px;color:#e7eee8;pointer-events:none}
-#rpgHud{position:fixed;top:137px;left:10px;z-index:8;background:#10232bdc;border:1px solid #78d9d0;border-radius:10px;padding:8px 10px;font-size:11px;min-width:150px;pointer-events:none}#rpgHud b{color:#7de1d8}#rpgHud .meter{height:6px;background:#34484c;border-radius:8px;margin-top:4px;overflow:hidden}#rpgHud .meter i{display:block;height:100%;width:100%;background:#62c987}#mobilePad{position:fixed;left:12px;bottom:18px;z-index:9;display:grid;grid-template-columns:42px 42px 42px;grid-template-rows:42px 42px;gap:5px;touch-action:none}#mobilePad button,#rpgActions button{border:1px solid #b4ded4;background:#132b34dd;color:#fff;border-radius:11px;font-size:17px;touch-action:none}#mobilePad button[data-dir=up]{grid-column:2;grid-row:1}#mobilePad button[data-dir=left]{grid-column:1;grid-row:2}#mobilePad button[data-dir=down]{grid-column:2;grid-row:2}#mobilePad button[data-dir=right]{grid-column:3;grid-row:2}#rpgActions{position:fixed;right:12px;bottom:18px;z-index:9;display:flex;flex-direction:column;gap:7px}#rpgActions button{font-size:11px;padding:10px 12px}#rpgModal{display:none;position:fixed;inset:0;z-index:30;background:#0009;align-items:center;justify-content:center;padding:18px}#rpgModal section{width:min(390px,100%);background:#14252d;border:1px solid #78d9d0;border-radius:14px;padding:15px}#rpgModal h2{margin:0 0 8px;color:#7de1d8}#rpgModal p{font-size:12px;line-height:1.5}#rpgModal button{padding:8px 12px;border-radius:8px;background:#24535a;color:white;border:1px solid #78d9d0}@media(min-width:800px){#mobilePad{opacity:.8}#rpgHud{top:137px}}</style></head><body>
-<header><div><h1>NEXT BRASIL' RP</h1><small>BUILD DE TESTE • CIDADE 2D</small></div><span class="tag">MAPA EXPLORÁVEL</span></header>
-<nav class="bar"><button onclick="center(800,560,1)">Cidade toda</button><button onclick="center(230,250,1.45)">Comunidade</button><button onclick="center(700,570,1.25)">Centro</button><button onclick="center(1280,240,1.2)">PF / Exército</button><button onclick="center(1320,850,1.2)">HP / Litoral</button><button onclick="openAdmin()">Painel ADM</button><button onclick="zoom(1.2)">＋ Zoom</button><button onclick="zoom(.83)">－ Zoom</button></nav>
-<div class="help">Arraste o mapa para explorar • Use os botões para visitar cada região • Toque nos prédios para detalhes</div><canvas id="c"></canvas><div id="rpgHud"><b>NEXT BRASIL • PERSONAGEM</b><div>Nome: Cidadão</div><div>Profissão: Desempregado</div><div>Nível <span id="lvl">1</span> • XP <span id="xp">0</span>/100</div><div>HP <span id="hp">100</span>/100</div><div class="meter"><i id="hpbar"></i></div><div>Carteira: R$ <span id="cash">500</span></div></div><div id="mobilePad"><button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button></div><div id="rpgActions"><button onclick="showRpg('Inventário','Inventário inicial: celular, documento de identidade e carteira. Sistema demonstrativo; itens serão persistidos quando houver servidor e salvamento.')">Inventário</button><button onclick="showRpg('Missões','Nenhuma missão ativa. Em versões futuras, NPCs poderão oferecer tarefas, objetivos e recompensas.')">Missões</button><button onclick="interact()">Interagir</button><button onclick="showRpg('Personagem','Nível 1 • Cidadão • Profissão: desempregado • HP 100 • Dinheiro R$ 500. Evolução e profissões serão conectadas ao sistema de jogo.')">Personagem</button></div><div id="rpgModal"><section><h2 id="rpgTitle"></h2><p id="rpgText"></p><button onclick="document.getElementById('rpgModal').style.display='none'">Fechar</button></section></div>
-<div id="panel"><h2 id="pt"></h2><p id="pd"></p><button onclick="panel.style.display='none'">Fechar</button></div><div class="admin" id="admin"><div class="admin-card"><h2>Painel ADM — NEXT BRASIL RP</h2><p><b>Cargo exibido:</b> ADM 1 • modo de teste</p><p>Comandos disponíveis nesta demonstração: <b>/painel</b>, <b>/adm1</b> e <b>/fundador</b>.</p><input id="adminCommand" placeholder="Digite um comando..." autocomplete="off"><div class="admin-actions"><button onclick="runAdminCommand()">Executar</button><button onclick="closeAdmin()">Fechar</button></div><div class="admin-result" id="adminResult">Aguardando comando. Este painel é apenas visual; cargos reais precisam de autenticação no servidor.</div></div></div><div class="foot">PROTÓTIPO VISUAL 2D • SEM PERSONAGEM AINDA</div>
-<script>
-const c=document.getElementById('c'),ctx=c.getContext('2d');let W=0,H=0,scale=.58,ox=0,oy=0,drag=null,items=[];let player={x:620,y:560,speed:3.2,dir:'down'},keys={},touchMove={x:0,y:0};
-function resize(){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=W*d;c.height=H*d;ctx.setTransform(d,0,0,d,0,0);draw()}addEventListener('resize',resize);
-function rect(x,y,w,h,col,stroke){ctx.fillStyle=col;ctx.fillRect(x,y,w,h);if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=4;ctx.strokeRect(x,y,w,h)}}
-function road(x,y,w,h){rect(x,y,w,h,'#343b3d','#b6b3a1');ctx.save();ctx.strokeStyle='#e4d9ae';ctx.lineWidth=3;ctx.setLineDash([18,17]);ctx.beginPath();if(w>h){ctx.moveTo(x+5,y+h/2);ctx.lineTo(x+w-5,y+h/2)}else{ctx.moveTo(x+w/2,y+5);ctx.lineTo(x+w/2,y+h-5)}ctx.stroke();ctx.restore()}
-function building(x,y,w,h,base,name,desc,kind='civic'){ctx.fillStyle='#0004';ctx.fillRect(x+8,y+9,w,h);rect(x,y,w,h,base,'#515a55');let cols=kind==='house'?3:Math.max(3,Math.floor(w/32));let rows=kind==='house'?1:Math.max(2,Math.floor(h/29));for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){rect(x+9+i*(w-18)/cols,y+9+j*(h-18)/rows,Math.max(8,(w-27)/cols-5),Math.max(8,(h-27)/rows-5),'#52717a')}rect(x+w/2-8,y+h-24,16,24,'#634b37');ctx.fillStyle='#15272bdc';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(name,x+w/2,y-9);items.push({x,y,w,h,name,desc})}
-function house(x,y,color,roof){rect(x+4,y+5,52,39,'#0003');rect(x,y,52,39,color,'#725842');ctx.fillStyle=roof;ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+26,y-16);ctx.lineTo(x+58,y);ctx.closePath();ctx.fill();rect(x+8,y+12,10,12,'#416b76');rect(x+34,y+12,10,12,'#416b76')}
-function tree(x,y){ctx.fillStyle='#315f40';ctx.beginPath();ctx.arc(x+3,y+4,13,0,Math.PI*2);ctx.fill();ctx.fillStyle='#5c9860';ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fill()}
-function draw(){if(!W)return;items=[];ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(W/2+ox,H/2+oy);ctx.scale(scale,scale);ctx.translate(-800,-560);
-rect(0,0,1600,1120,'#78946e'); // terrain
-// varied ground patches
-for(let i=0;i<65;i++){let x=(i*173)%1550,y=(i*97)%1080;rect(x,y,45+(i%4)*12,25+(i%3)*8,i%2?'#71906a':'#80966d')}
-rect(1510,0,90,1120,'#37899a');for(let y=25;y<1100;y+=55){ctx.strokeStyle='#a8d6d0aa';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(1520,y);ctx.lineTo(1590,y+18);ctx.stroke()}
- // districts
-rect(0,0,460,500,'#547b55');rect(460,300,600,540,'#89966d');rect(1000,0,510,550,'#718968');rect(1060,550,450,570,'#d5c394');
-ctx.fillStyle='#ffffffbb';ctx.font='900 27px Arial';ctx.textAlign='left';ctx.fillText('COMUNIDADE / MORRO',22,40);ctx.fillText('CENTRO DA CIDADE',485,335);ctx.fillText('ÁREA INSTITUCIONAL',1020,40);ctx.fillText('LITORAL',1090,595);
- // roads grid
-road(0,230,1515,66);road(0,520,1515,70);road(0,840,1515,66);road(440,0,66,1120);road(900,0,66,1120);road(1260,0,66,1120);
-road(45,100,340,27);road(50,400,345,25);road(540,390,300,25);road(540,725,300,25);road(1030,160,190,25);road(1030,440,190,25);
- // favela houses clustered
-let colors=['#d9c49b','#c9aa7d','#c8d0b5','#d6a1a0','#b7c4a4','#d4bd8a'];let roofs=['#a64f43','#587b92','#c18a42','#687d58'];for(let row=0;row<5;row++)for(let col=0;col<6;col++){let x=24+col*66+(row%2)*8,y=75+row*82;house(x,y,colors[(row+col)%colors.length],roofs[(row*2+col)%4])}
- // center houses, blocks and green square
-for(let i=0;i<7;i++){house(520+(i%4)*80,430+Math.floor(i/4)*72,colors[(i+2)%6],roofs[i%4])}
-rect(690,430,145,75,'#4c895b','#386a49');for(let i=0;i<7;i++)tree(710+(i%4)*32,448+Math.floor(i/4)*27);
- // institutional facilities and entrance gates
-building(1060,95,170,112,'#b8c6c9','POLÍCIA FEDERAL • PF','Entrada da PF com portão, guarita, recepção, estacionamento e setor administrativo.');rect(1040,225,215,17,'#d5c79d','#665a43');rect(1055,228,12,40,'#645e4e');rect(1225,228,12,40,'#645e4e');ctx.fillStyle='#fff';ctx.font='bold 12px Arial';ctx.fillText('PORTÃO DE ENTRADA PF',1147,260);
-building(1330,285,155,115,'#8c9e79','EXÉRCITO BRASILEIRO','Barra do Exército com portão, guarita, pátio, alojamentos e administração.');rect(1305,415,195,17,'#d5c79d','#665a43');ctx.fillStyle='#fff';ctx.fillText('BARRA DO EXÉRCITO',1400,454);
-building(1035,675,175,125,'#dce4dc','HOSPITAL • HP','Hospital com entrada, recepção, emergência e salas de atendimento. Profissão médico liberada pelo ADM Líder ou ADM Fundador.');rect(1015,820,215,17,'#d5c79d','#665a43');ctx.fillStyle='#fff';ctx.fillText('ENTRADA DO HP',1120,858);
-building(560,330,120,82,'#aebfc7','SEDE DA PM','Sede da Polícia Militar, recepção e garagem.');
-building(580,590,150,100,'#d8c6a0','PREFEITURA','Prefeitura e atendimento ao cidadão.');building(475,610,90,72,'#b9c6c2','BANCO','Agência bancária.');building(770,600,115,80,'#aabac1','DELEGACIA PC','Delegacia da Polícia Civil.');
-building(535,755,85,60,'#d2a36d','LOJAS','Comércio de rua.');building(665,755,105,65,'#d8bd82','MERCADO','Mercado de bairro.');building(800,755,130,70,'#c3b8a7','RESIDENCIAL','Apartamentos residenciais.');
-building(1110,910,245,95,'#c7d1ce','AEROPORTO','Terminal e área de embarque.');rect(1080,1030,420,48,'#505657','#d0cbb7');ctx.strokeStyle='#fff';ctx.setLineDash([18,14]);ctx.beginPath();ctx.moveTo(1090,1054);ctx.lineTo(1490,1054);ctx.stroke();ctx.setLineDash([]);
-building(1370,650,120,90,'#aebbb8','PORTO','Cais, armazéns e área portuária.');rect(1440,750,95,17,'#8b6847','#d5b98b');
- // beach and palms
-rect(1080,875,430,35,'#e3d2a5');for(let i=0;i<9;i++){tree(1110+i*42,890)}
-ctx.save();ctx.translate(player.x,player.y);ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(2,17,13,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f0c49b';ctx.beginPath();ctx.arc(0,-5,8,0,Math.PI*2);ctx.fill();ctx.fillStyle='#234b72';ctx.fillRect(-7,3,14,17);ctx.fillStyle='#172b38';ctx.fillRect(-6,18,5,9);ctx.fillRect(1,18,5,9);ctx.fillStyle='#fff';ctx.font='bold 11px Arial';ctx.textAlign='center';ctx.fillText('VOCÊ',0,-20);ctx.restore();ctx.restore();}
-// interactions
-function center(x,y,z){scale=z;ox=0;oy=0;let px=x*scale,py=y*scale;ox=W/2-px;oy=H/2-py;draw()}
-function zoom(v){scale=Math.max(.38,Math.min(2.1,scale*v));draw()}
-function point(e){let r=c.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
-c.addEventListener('pointerdown',e=>{let p=point(e);drag={x:p.x,y:p.y,ox,oy,moved:false};c.setPointerCapture(e.pointerId)});
-c.addEventListener('pointermove',e=>{if(!drag)return;let p=point(e);if(Math.abs(p.x-drag.x)+Math.abs(p.y-drag.y)>4)drag.moved=true;ox=drag.ox+p.x-drag.x;oy=drag.oy+p.y-drag.y;draw()});
-c.addEventListener('pointerup',e=>{if(!drag)return;let p=point(e);if(!drag.moved){let wx=(p.x-W/2-ox)/scale+800,wy=(p.y-H/2-oy)/scale+560;let hit=[...items].reverse().find(a=>wx>=a.x&&wx<=a.x+a.w&&wy>=a.y&&wy<=a.y+a.h);if(hit){pt.textContent=hit.name;pd.textContent=hit.desc;panel.style.display='block'}}drag=null});
-c.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.08:.92)},{passive:false});
-resize();center(800,560,.57);\nfunction showRpg(t,p){document.getElementById('rpgTitle').textContent=t;document.getElementById('rpgText').textContent=p;document.getElementById('rpgModal').style.display='flex'}\nfunction interact(){let nearest=[...items].reverse().find(a=>Math.hypot((a.x+a.w/2)-player.x,(a.y+a.h/2)-player.y)<Math.max(a.w,a.h)*.85);if(nearest){showRpg(nearest.name,nearest.desc)}else{showRpg('Nada por perto','Aproxime-se de um prédio ou ponto de interesse para interagir.')}}\nfunction movePlayer(dx,dy){let nx=Math.max(20,Math.min(1490,player.x+dx)),ny=Math.max(20,Math.min(1090,player.y+dy));player.x=nx;player.y=ny;if(Math.abs(dx)>Math.abs(dy))player.dir=dx>0?'right':'left';else if(dy)player.dir=dy>0?'down':'up';ox=W/2-player.x*scale;oy=H/2-player.y*scale;draw()}\nfunction frame(){let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0)+touchMove.x;let dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)+touchMove.y;if(dx||dy){let m=Math.hypot(dx,dy)||1;movePlayer(dx/m*player.speed,dy/m*player.speed)}requestAnimationFrame(frame)}requestAnimationFrame(frame);\naddEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});addEventListener('keyup',e=>keys[e.key]=false);\ndocument.querySelectorAll('#mobilePad button').forEach(b=>{const d=b.dataset.dir;const set=v=>{touchMove.x=(d==='left'?-1:d==='right'?1:0);touchMove.y=(d==='up'?-1:d==='down'?1:0);if(!v){touchMove.x=0;touchMove.y=0}};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(true)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>set(false))) });
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101b22"><title>NEXT BRASIL' RP — Mundo 3D</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b22;color:#f5f5f0;font-family:Arial,sans-serif}#game{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;touch-action:none}#top{position:fixed;top:0;left:0;right:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:10px 13px;background:linear-gradient(#0b151dcc,transparent);pointer-events:none}#top h1{font-size:16px;margin:0;letter-spacing:1px}#top small{display:block;color:#8ce1d7;font-size:10px;margin-top:3px}#status{font-size:10px;background:#142c32dd;border:1px solid #5a9e91;border-radius:18px;padding:7px 10px}#hud{position:fixed;top:64px;left:10px;z-index:4;background:#10232bdc;border:1px solid #78d9d077;border-radius:10px;padding:8px 10px;font-size:11px;min-width:150px;pointer-events:none}#hud b{color:#7de1d8}.meter{height:5px;background:#34484c;border-radius:8px;margin-top:4px;overflow:hidden}.meter i{display:block;height:100%;width:100%;background:#62c987}#help{position:fixed;top:65px;right:10px;z-index:4;background:#10232bd9;border-radius:9px;padding:8px 10px;font-size:10px;color:#e3eee8;max-width:165px;line-height:1.4;pointer-events:none}#stick{position:fixed;left:22px;bottom:25px;width:124px;height:124px;border-radius:50%;border:2px solid #d6f2e677;background:#142e3b88;z-index:5;touch-action:none}#nub{position:absolute;left:37px;top:37px;width:48px;height:48px;border-radius:50%;background:#a6ddd4aa;border:2px solid #eafff4}#actions{position:fixed;right:14px;bottom:25px;z-index:5;display:flex;flex-direction:column;gap:8px}#actions button{border:1px solid #c5e9d5;background:#17343bdd;color:#fff;border-radius:12px;padding:12px 13px;font-weight:bold;font-size:11px;min-width:82px;touch-action:manipulation}#modal{display:none;position:fixed;inset:0;z-index:10;background:#0009;align-items:center;justify-content:center;padding:18px}#modal section{width:min(390px,100%);background:#14252d;border:1px solid #78d9d0;border-radius:14px;padding:16px}#modal h2{margin:0 0 8px;color:#7de1d8;font-size:18px}#modal p{font-size:13px;line-height:1.5}#modal button{padding:9px 14px;border-radius:8px;background:#24535a;color:white;border:1px solid #78d9d0}#toast{position:fixed;bottom:165px;left:50%;transform:translateX(-50%);z-index:6;background:#132b32eF;border:1px solid #70cfc4;border-radius:9px;padding:9px 13px;font-size:11px;display:none;max-width:80%;text-align:center}@media(min-width:800px){#stick{width:135px;height:135px}#nub{left:41px;top:41px}#help{max-width:220px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="top"><div><h1>NEXT BRASIL' RP</h1><small>MUNDO ABERTO • BUILD 3D</small></div><span id="status">● EXPLORAÇÃO 3D</span></div>
+<div id="hud"><b>PERSONAGEM</b><div>Cidadão • Nível 1</div><div>HP 100/100</div><div class="meter"><i></i></div><div>Carteira: R$ 500</div></div>
+<div id="help">Arraste a tela para girar a câmera. Use o controle para andar. Teclado: WASD ou setas.</div>
+<div id="stick"><div id="nub"></div></div>
+<div id="actions"><button id="interact">INTERAGIR</button><button id="mission">MISSÕES</button><button id="character">PERSONAGEM</button></div>
+<div id="toast"></div>
+<div id="modal"><section><h2 id="modalTitle"></h2><p id="modalText"></p><button id="close">Fechar</button></section></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
+const root=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b9c5);scene.fog=new THREE.Fog(0x91b9c5,90,260);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;root.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe4f4ff,0x59634a,2));
+const sun=new THREE.DirectionalLight(0xffedce,2.4);sun.position.set(-55,95,35);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-120;sun.shadow.camera.right=120;sun.shadow.camera.top=120;sun.shadow.camera.bottom=-120;scene.add(sun);
+const mat=(color,rough=.85)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const groundMat=mat(0x66845b),roadMat=mat(0x303638),sideMat=mat(0xb8b5a1),windowMat=mat(0x527783,.35),roofMat=mat(0x944d42),white=mat(0xe0d6bf),green=mat(0x3d7549);
+function box(w,h,d,m,x,y,z,shadow=true){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=shadow;o.receiveShadow=true;scene.add(o);return o}
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(320,320),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+function road(x,z,w,d){box(w,.12,d,roadMat,x,.06,z);if(w>d){for(let a=x-w/2+5;a<x+w/2-3;a+=9)box(3,.025,.16,white,a,.13,z)}else{for(let a=z-d/2+5;a<z+d/2-3;a+=9)box(.16,.025,3,white,x,.13,a)}}
+for(const z of [-65,-25,20,65])road(0,z,270,9);
+for(const x of [-90,-35,25,85])road(x,0,9,260);
+function sidewalk(x,z,w,d){box(w,.22,d,sideMat,x,.13,z)}
+for(const z of [-70,-60,-30,-20,15,25,60,70])sidewalk(0,z,270,1.5);
+for(const x of [-95,-85,-40,-30,20,30,80,90])sidewalk(x,0,1.5,260);
+function building(x,z,w,h,d,color,label,kind='urban'){
+ const base=mat(color), b=box(w,h,d,base,x,h/2,z);b.userData={label,kind};b.userData.interact=true;
+ // front faces point toward camera / street, windows on front and sides
+ const floors=Math.max(1,Math.floor(h/3.2)), cols=Math.max(2,Math.floor(w/2.8));
+ for(let f=0;f<floors;f++)for(let c=0;c<cols;c++){
+  box(.85,.95,.08,windowMat,x-w/2+1.4+c*(w-2.2)/cols,1.4+f*2.7,z+d/2+.05,false);
+  box(.08,.95,.85,windowMat,x+w/2+.05,1.4+f*2.7,z-d/2+1.3+c*(d-2)/Math.max(2,Math.floor(d/3)),false);
+ }
+ box(w+.5,.35,d+.5,kind==='favela'?roofMat:mat(0x555b56),x,h+.15,z);
+ const sign=box(Math.min(w-1,Math.max(4,label.length*.28)),.65,.12,mat(0x17323a),x,h*.62,z+d/2+.09,false);
+ sign.userData.label=label;
+ return b;
+}
+function house(x,z,color,roof){const h=building(x,z,5,3.1,5,color,'CASA','favela');box(5.4,.45,5.4,mat(roof),x,3.35,z);return h}
+function tree(x,z){const trunk=mat(0x65452e),leaf=mat(0x347a47);box(.5,2,.5,trunk,x,1,z,false);const crown=new THREE.Mesh(new THREE.SphereGeometry(1.45,10,8),leaf);crown.position.set(x,3,z);crown.castShadow=true;scene.add(crown)}
+// Community on the hillside, with winding narrow lanes and dense homes
+const hill= new THREE.Mesh(new THREE.CylinderGeometry(43,53,13,32),mat(0x587b50));hill.position.set(-92,6,-82);hill.receiveShadow=true;scene.add(hill);
+for(let row=0;row<5;row++)for(let col=0;col<7;col++){const x=-126+col*10+(row%2)*3,z=-111+row*12;house(x,z,[0xd4bd91,0xb8c6a2,0xd3a29a,0xc7b6d0,0xc8a878][(row+col)%5],[0x974d42,0x536f86,0xb88b4e][(row*2+col)%3].toString(16).length?0x8e5148:0x8e5148)}
+// city blocks, plazas, residential streets
+for(let i=0;i<12;i++){const x=-15+(i%4)*18,z=-48+Math.floor(i/4)*18;building(x,z,9,8+(i%3)*3,9,[0xc8bda4,0xb7c5c4,0xd0a77d,0x9cabb0][i%4],'RESIDENCIAL')}
+for(let i=0;i<5;i++)tree(-8+i*4,4);
+building(-53,-48,18,15,14,0xd8c49d,'PREFEITURA');building(-70,-48,12,9,12,0xb6c7c3,'BANCO');building(-33,-48,13,10,12,0xb1c2c8,'DELEGACIA PC');building(-53,-8,13,8,12,0x9db8c5,'SEDE DA PM');
+building(55,-75,23,13,18,0xb8c8cc,'POLÍCIA FEDERAL • PF');building(92,-40,25,12,19,0x829978,'EXÉRCITO BRASILEIRO');building(53,45,25,12,18,0xdce5df,'HOSPITAL • HP');building(6,78,28,10,18,0xc5d0cd,'AEROPORTO');building(110,68,19,8,15,0xaebbb8,'PORTO');
+for(let i=0;i<7;i++)tree(90+i*5,88);
+const sea=box(70,.2,300,mat(0x267f9b),155,.0,0,false);sea.position.x=160; // coastal water
+const beach=box(16,.16,300,mat(0xd9c59a),116,.02,0,false);
+for(let i=0;i<9;i++)tree(108, -100+i*24);
+// roads up to hill, connecting districts
+road(-92,-82,8,110);road(55,0,8,240);road(0,100,260,8);
+function gate(x,z,w,label){box(w,3,.8,mat(0xcbbd98),x,1.5,z);box(.8,4,1,mat(0x4b514b),x-w/2,z===0?2:2,z);box(.8,4,1,mat(0x4b514b),x+w/2,2,z);toast(label)}
+gate(55,-57,25,'Entrada da Polícia Federal');gate(92,-22,27,'Barra do Exército');gate(53,61,27,'Entrada do Hospital');
+// player model
+const player=new THREE.Group();scene.add(player);
+const skin=mat(0xc58f6d),shirt=mat(0x263f68),pants=mat(0x202a34),shoe=mat(0x17191c),hair=mat(0x25201e);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);head.position.y=2.45;head.castShadow=true;player.add(head);
+const hairMesh=new THREE.Mesh(new THREE.SphereGeometry(.37,12,8,0,Math.PI*2,0,Math.PI/2),hair);hairMesh.position.y=2.55;player.add(hairMesh);
+const legs=[];for(const x of [-.23,.23]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.7,3,7),pants);leg.position.set(x,.68,0);player.add(leg);legs.push(leg);const foot=box(.34,.18,.55,shoe,0,0,0,false);foot.position.set(x,.18,.12);player.add(foot)}
+const arms=[];for(const x of [-.62,.62]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.72,3,7),shirt);arm.position.set(x,1.58,0);player.add(arm);arms.push(arm)}
+player.position.set(-2,0,5);
+let yaw=0,pitch=.22,moveX=0,moveY=0,keys={},lastInteract=null;
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.style.display='none',2100)}
+function modal(t,p){document.getElementById('modalTitle').textContent=t;document.getElementById('modalText').textContent=p;document.getElementById('modal').style.display='flex'}
+document.getElementById('close').onclick=()=>document.getElementById('modal').style.display='none';
+document.getElementById('mission').onclick=()=>modal('Missões','Ainda não há missões ativas nesta versão. A próxima etapa terá NPCs, tarefas, objetivos e recompensas.');
+document.getElementById('character').onclick=()=>modal('Personagem','Cidadão • Nível 1 • HP 100 • Carteira R$ 500. Perfil demonstrativo; conta e progresso ainda não são salvos.');
+function interact(){let near=null,dist=1e9;for(const o of scene.children){if(o.userData?.interact){const d=o.position.distanceTo(player.position);if(d<dist){dist=d;near=o}}}if(near&&dist<13)modal(near.userData.label,'Você está perto de '+near.userData.label+'. A interação de interiores, serviços e profissões será conectada nas próximas etapas.');else toast('Chegue mais perto de um prédio para interagir.')}
+document.getElementById('interact').onclick=interact;
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key==='e'||e.key==='E')interact()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');let stickId=null;
+stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId);updateStick(e)});
+stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)updateStick(e)});
+function updateStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=43,len=Math.hypot(dx,dy);if(len>max){dx=dx/len*max;dy=dy/len*max}nub.style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
+function releaseStick(){stickId=null;moveX=moveY=0;nub.style.transform='translate(0,0)'}
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>stick.addEventListener(n,releaseStick));
+let look=null;renderer.domElement.addEventListener('pointerdown',e=>{if(e.clientX<165&&e.clientY>innerHeight-170)return;look={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId)});
+renderer.domElement.addEventListener('pointermove',e=>{if(!look||e.pointerId!==look.id)return;const dx=e.clientX-look.x,dy=e.clientY-look.y;yaw-=dx*.006;pitch=Math.max(-.05,Math.min(1.05,pitch+dy*.004));look.x=e.clientX;look.y=e.clientY});
+renderer.domElement.addEventListener('pointerup',()=>look=null);renderer.domElement.addEventListener('pointercancel',()=>look=null);
+let clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);let x=moveX+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0);let y=moveY+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);const len=Math.hypot(x,y);if(len>.08){x/=Math.max(1,len);y/=Math.max(1,len);const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const dir=forward.multiplyScalar(-y).add(right.multiplyScalar(x));player.position.addScaledVector(dir,7.2*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-140,145);player.position.z=THREE.MathUtils.clamp(player.position.z,-140,140);player.rotation.y=Math.atan2(dir.x,dir.z);const t=clock.elapsedTime;legs[0].rotation.x=Math.sin(t*10)*.65;legs[1].rotation.x=-Math.sin(t*10)*.65;arms[0].rotation.x=-legs[0].rotation.x*.65;arms[1].rotation.x=-legs[1].rotation.x*.65}else{legs.forEach(o=>o.rotation.x=0);arms.forEach(o=>o.rotation.x=0)}
+const target=new THREE.Vector3(player.position.x,player.position.y+1.5,player.position.z);const dist=8.5, horiz=Math.cos(pitch)*dist;const desired=new THREE.Vector3(target.x+Math.sin(yaw)*horiz,target.y+Math.sin(pitch)*dist+2,target.z+Math.cos(yaw)*horiz);camera.position.lerp(desired,.16);camera.lookAt(target);
+renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 </script></body></html>
