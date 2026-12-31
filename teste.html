@@ -80,8 +80,11 @@ gate(55,-57,25,'Entrada da Polícia Federal');gate(92,-22,27,'Barra do Exército
 // player model
 const player=new THREE.Group();scene.add(player);
 const skin=mat(0xc58f6d),shirt=mat(0x66584b),pants=mat(0x49443d),shoe=mat(0x302820),hair=mat(0x25201e);
-const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);\nconst shirtMark=new THREE.Mesh(new THREE.BoxGeometry(.34,.28,.035),mat(0x8bc8b7));shirtMark.position.set(0,1.65,.47);player.add(shirtMark);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);head.position.y=2.45;head.castShadow=true;player.add(head);\nconst eyeMat=mat(0x211b18);for(const ex of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),eyeMat);eye.position.set(ex,2.48,.325);player.add(eye)}\nconst nose=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),skin);nose.position.set(0,2.38,.35);player.add(nose);
+const torso=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.9,4,8),shirt);torso.position.y=1.55;torso.castShadow=true;player.add(torso);
+const shirtMark=new THREE.Mesh(new THREE.BoxGeometry(.34,.28,.035),mat(0x8bc8b7));shirtMark.position.set(0,1.65,.47);player.add(shirtMark);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.36,16,12),skin);head.position.y=2.45;head.castShadow=true;player.add(head);
+const eyeMat=mat(0x211b18);for(const ex of [-.13,.13]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,8,6),eyeMat);eye.position.set(ex,2.48,.325);player.add(eye)}
+const nose=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),skin);nose.position.set(0,2.38,.35);player.add(nose);
 const hairMesh=new THREE.Mesh(new THREE.SphereGeometry(.37,12,8,0,Math.PI*2,0,Math.PI/2),hair);hairMesh.position.y=2.55;player.add(hairMesh);
 const legs=[];for(const x of [-.23,.23]){const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.7,3,7),pants);leg.position.set(x,.68,0);player.add(leg);legs.push(leg);const foot=box(.34,.18,.55,shoe,0,0,0,false);foot.position.set(x,.18,.12);player.add(foot)}
 const arms=[];for(const x of [-.62,.62]){const arm=new THREE.Mesh(new THREE.CapsuleGeometry(.15,.72,3,7),shirt);arm.position.set(x,1.58,0);player.add(arm);arms.push(arm)}
